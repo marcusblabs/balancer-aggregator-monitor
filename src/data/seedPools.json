@@ -1,0 +1,258 @@
+[
+  {
+    "id": "Arbitrum-Boosted-GyroE(eBTC/WETH)",
+    "name": "Arbitrum-Boosted-GyroE(eBTC/WETH)",
+    "chainSlug": "arbitrum",
+    "poolAddress": "0xc6ac6abae59d58213800ace88d44526725d75f3a",
+    "tokenIn": {
+      "address": "0x657e8c867d8b37dcc18fa4caead9c45eb088c642",
+      "decimals": 8,
+      "symbol": "eBTC"
+    },
+    "tokenOut": {
+      "address": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+      "decimals": 18,
+      "symbol": "WETH"
+    },
+    "amountIn": "100000"
+  },
+  {
+    "id": "Arbitrum-Boosted-Stable(WETH/WSTETH)",
+    "name": "Arbitrum-Boosted-Stable(WETH/WSTETH)",
+    "chainSlug": "arbitrum",
+    "poolAddress": "0xc072880e1bc0bcddc99db882c7f3e7a839281cf4",
+    "tokenIn": {
+      "address": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+      "decimals": 18,
+      "symbol": "WETH"
+    },
+    "tokenOut": {
+      "address": "0x5979d7b546e38e414f7e9822514be443a4800529",
+      "decimals": 18,
+      "symbol": "wstETH"
+    },
+    "amountIn": "10000000000000000000"
+  },
+  {
+    "id": "Arbitrum-Boosted-StableSurge(GHO/USDC)",
+    "name": "Arbitrum-Boosted-StableSurge(GHO/USDC)",
+    "chainSlug": "arbitrum",
+    "poolAddress": "0x19b001e6bc2d89154c18e2216eec5c8c6047b6d8",
+    "tokenIn": {
+      "address": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+      "decimals": 6,
+      "symbol": "USDC"
+    },
+    "tokenOut": {
+      "address": "0x7dff72693f6a4149b17e7c6314655f6a9f7c8b33",
+      "decimals": 18,
+      "symbol": "GHO"
+    },
+    "amountIn": "100000000000"
+  },
+  {
+    "id": "Avax-Boosted-GyroE(BTC.b/wAVAX)",
+    "name": "Avax-Boosted-GyroE(BTC.b/wAVAX)",
+    "chainSlug": "avax",
+    "poolAddress": "0x58374fff35d1f3023bbfc646fb9ecd2b180ca0b0",
+    "tokenIn": {
+      "address": "0x152b9d0fdc40c096757f570a51e494bd4b943e50",
+      "decimals": 8,
+      "symbol": "BTC.b"
+    },
+    "tokenOut": {
+      "address": "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
+      "decimals": 18,
+      "symbol": "WAVAX"
+    },
+    "amountIn": "10000000"
+  },
+  {
+    "id": "Avax-Boosted-StableSurge(USDT/USDC)",
+    "name": "Avax-Boosted-StableSurge(USDT/USDC)",
+    "chainSlug": "avax",
+    "poolAddress": "0x31ae873544658654ce767bde179fd1bbcb84850b",
+    "tokenIn": {
+      "address": "0x9702230a8ea53601f5cd2dc00fdbc13d4df4a8c7",
+      "decimals": 6,
+      "symbol": "USDt"
+    },
+    "tokenOut": {
+      "address": "0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e",
+      "decimals": 6,
+      "symbol": "USDC"
+    },
+    "amountIn": "100000000000"
+  },
+  {
+    "id": "Base-Boosted-Stable(wstETH/ezETH)",
+    "name": "Base-Boosted-Stable(wstETH/ezETH)",
+    "chainSlug": "base",
+    "poolAddress": "0xb5bfb5adb736ea852bd58fec71db3b356c2a3938",
+    "tokenIn": {
+      "address": "0xc1cba3fcea344f92d9239c08c0568f6f2f0ee452",
+      "decimals": 18,
+      "symbol": "wstETH"
+    },
+    "tokenOut": {
+      "address": "0x2416092f143378750bb29b79ed961ab195cceea5",
+      "decimals": 18,
+      "symbol": "ezETH"
+    },
+    "amountIn": "10000000000000000000"
+  },
+  {
+    "id": "Base-Boosted-StableSurge(GHO/USDC)",
+    "name": "Base-Boosted-StableSurge(GHO/USDC)",
+    "chainSlug": "base",
+    "poolAddress": "0x7ab124ec4029316c2a42f713828ddf2a192b36db",
+    "tokenIn": {
+      "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "decimals": 6,
+      "symbol": "USDC"
+    },
+    "tokenOut": {
+      "address": "0x6bb7a212910682dcfdbd5bcbb3e28fb4e8da10ee",
+      "decimals": 18,
+      "symbol": "GHO"
+    },
+    "amountIn": "100000000000"
+  },
+  {
+    "id": "Gnosis-Boosted-Stable(WETH/wstETH)",
+    "name": "Gnosis-Boosted-Stable(WETH/wstETH)",
+    "chainSlug": "gnosis",
+    "poolAddress": "0x6e6bb18449fcf15b79efa2cfa70acf7593088029",
+    "tokenIn": {
+      "address": "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1",
+      "decimals": 18,
+      "symbol": "WETH"
+    },
+    "tokenOut": {
+      "address": "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6",
+      "decimals": 18,
+      "symbol": "wstETH"
+    },
+    "amountIn": "1000000000000000000"
+  },
+  {
+    "id": "Hyper-Boosted-StableSurge-(USDT/USDXL)",
+    "name": "Hyper-Boosted-StableSurge-(USDT/USDXL)",
+    "chainSlug": "hyper",
+    "poolAddress": "0xba0163e18b8b6236d5046841e698f2f2d89bd4bd",
+    "tokenIn": {
+      "address": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+      "decimals": 6,
+      "symbol": "USD\u20ae0"
+    },
+    "tokenOut": {
+      "address": "0xca79db4b49f608ef54a5cb813fbed3a6387bc645",
+      "decimals": 18,
+      "symbol": "USDXL"
+    },
+    "amountIn": "100000000000"
+  },
+  {
+    "id": "Mainet-Boosted-Stable(GHO/USDC)",
+    "name": "Mainet-Boosted-Stable(GHO/USDC)",
+    "chainSlug": "mainnet",
+    "poolAddress": "0x85b2b559bc2d21104c4defdd6efca8a20343361d",
+    "tokenIn": {
+      "address": "0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f",
+      "decimals": 18,
+      "symbol": "GHO"
+    },
+    "tokenOut": {
+      "address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "decimals": 6,
+      "symbol": "USDC"
+    },
+    "amountIn": "1000000000000000000000000"
+  },
+  {
+    "id": "Mainet-Boosted-StableSurge(wstETH/tETH)",
+    "name": "Mainet-Boosted-StableSurge(wstETH/tETH)",
+    "chainSlug": "mainnet",
+    "poolAddress": "0x9ed5175aecb6653c1bdaa19793c16fd74fbeeb37",
+    "tokenIn": {
+      "address": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+      "decimals": 18,
+      "symbol": "wstETH"
+    },
+    "tokenOut": {
+      "address": "0xd11c452fc99cf405034ee446803b6f6c1f6d5ed8",
+      "decimals": 18,
+      "symbol": "tETH"
+    },
+    "amountIn": "150000000000000000000"
+  },
+  {
+    "id": "Mainnet-Boosted-StableSurge-(pmUSD/USDC)",
+    "name": "Mainnet-Boosted-StableSurge-(pmUSD/USDC)",
+    "chainSlug": "mainnet",
+    "poolAddress": "0xe00e947decfe01692070e113002705bdf77ddbd3",
+    "tokenIn": {
+      "address": "0xc0c17dd08263c16f6b64e772fb9b723bf1344ddf",
+      "decimals": 18,
+      "symbol": "pmUSD"
+    },
+    "tokenOut": {
+      "address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "decimals": 6,
+      "symbol": "USDC"
+    },
+    "amountIn": "1000000000000000000000"
+  },
+  {
+    "id": "Mainnet-Quant-BTF(PAXG/WBTC)",
+    "name": "Mainnet-Quant-BTF(PAXG/WBTC)",
+    "chainSlug": "mainnet",
+    "poolAddress": "0x6b61d8680c4f9e560c8306807908553f95c749c5",
+    "tokenIn": {
+      "address": "0x45804880de22913dafe09f4980848ece6ecbaf78",
+      "decimals": 18,
+      "symbol": "PAXG"
+    },
+    "tokenOut": {
+      "address": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+      "decimals": 8,
+      "symbol": "WBTC"
+    },
+    "amountIn": "100000000000000000"
+  },
+  {
+    "id": "Monad-Boosted-StableSurge-(USDT/AUSD/USDC)",
+    "name": "Monad-Boosted-StableSurge-(USDT/AUSD/USDC)",
+    "chainSlug": "monad",
+    "poolAddress": "0x2daa146dfb7eaef0038f9f15b2ec1e4de003f72b",
+    "tokenIn": {
+      "address": "0x00000000efe302beaa2b3e6e1b18d08d69a9012a",
+      "decimals": 6,
+      "symbol": "USDT"
+    },
+    "tokenOut": {
+      "address": "0x754704bc059f8c67012fed69bc8a327a5aafb603",
+      "decimals": 6,
+      "symbol": "AUSD"
+    },
+    "amountIn": "10000000000",
+    "needsManualReview": true
+  },
+  {
+    "id": "Plasma-Boosted-StableSurge-(WETH/weETH)",
+    "name": "Plasma-Boosted-StableSurge-(WETH/weETH)",
+    "chainSlug": "plasma",
+    "poolAddress": "0xda51975d78cb172b46d7292cec9fa9e74723ef3b",
+    "tokenIn": {
+      "address": "0x9895d81bb462a195b4922ed7de0e3acd007c32cb",
+      "decimals": 18,
+      "symbol": "WETH"
+    },
+    "tokenOut": {
+      "address": "0xa3d68b74bf0528fdd07263c60d6488749044914b",
+      "decimals": 18,
+      "symbol": "weETH"
+    },
+    "amountIn": "100000000000000000000"
+  }
+]
