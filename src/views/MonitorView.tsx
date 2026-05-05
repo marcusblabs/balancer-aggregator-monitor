@@ -92,16 +92,20 @@ export function MonitorView() {
       </section>
 
       <section className="text-xs text-bal-muted leading-relaxed border border-bal-border bg-bal-surface/50 rounded-lg px-4 py-3">
-        Each row shows whether an aggregator's optimal route for this swap actually goes
-        through the target Balancer pool.
-        <span className="text-emerald-300 ml-1">Integrated</span> = route uses the pool.
-        <span className="text-amber-300 ml-1">Routed around</span> = aggregator returned a
-        quote but routed via other DEXes.
-        <span className="text-rose-300 ml-1">Error</span> = API failed or no route.
+        Each aggregator is queried <em>twice</em> per pool. The
+        <span className="text-white ml-1 mr-1">balancer-only out</span> column is
+        the integration check: the aggregator is forced to route only through
+        Balancer V3 sources. <span className="text-emerald-300">Integrated</span>
+        = succeeded; <span className="text-rose-300">Error</span> = aggregator
+        cannot route via Balancer for this pair (broken integration). The
+        <span className="text-white ml-1 mr-1">market-best out</span> column is
+        the unrestricted optimal quote — context for whether the Balancer route
+        is competitive. <span className="text-amber-300">Underused</span> = pool
+        works but is much worse than the open market.
         <span className="block mt-1">
-          The "vs pool" column compares each aggregator's amountOut against the
-          on-chain Balancer-direct quote (bottom of each card). Higher is better; positive
-          means the aggregator extracted extra yield by combining the pool with other liquidity.
+          "Δ pool" compares balancer-only output to the on-chain Balancer SOR
+          ground truth (bottom of card). Should be near 0% for well-integrated
+          solvers since they're all asked to route through the same pool.
         </span>
       </section>
 

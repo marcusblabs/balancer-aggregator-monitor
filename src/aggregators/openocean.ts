@@ -14,6 +14,15 @@ const SLUGS: Record<string, string> = {
   // hyperevm, monad, plasma not currently supported by OpenOcean
 }
 
+// Balancer V3 dex indexes per chain. Probed via /v4/{slug}/dexList.
+const BALANCER_V3_DEX_IDS: Record<string, string> = {
+  eth: '76,77,78,97',         // Stable, Weighted, GyroECLP, ReClamm
+  arbitrum: '73,74,76,88',
+  base: '62,63,73',           // no GyroECLP yet
+  avax: '44,45,46',           // no ReClamm yet
+  xdai: '11,12,14',           // gnosis
+}
+
 export const openocean: AggregatorAdapter = {
   id: 'openocean',
   name: 'OpenOcean',
@@ -25,7 +34,10 @@ export const openocean: AggregatorAdapter = {
 
     // OpenOcean's "amount" is in WHOLE units, not raw — convert.
     const whole = formatWhole(req.amountIn, req.tokenIn.decimals)
-    const url = `https://open-api.openocean.finance/v4/${slug}/quote?inTokenAddress=${req.tokenIn.address}&outTokenAddress=${req.tokenOut.address}&amount=${whole}&gasPrice=1`
+    const dexIds = BALANCER_V3_DEX_IDS[slug]
+    const restrictParam =
+      req.restrictTo === 'balancer' && dexIds ? `&enabledDexIds=${dexIds}` : ''
+    const url = `https://open-api.openocean.finance/v4/${slug}/quote?inTokenAddress=${req.tokenIn.address}&outTokenAddress=${req.tokenOut.address}&amount=${whole}&gasPrice=1${restrictParam}`
 
     let json: unknown
     try {

@@ -22,7 +22,19 @@ export const kyberswap: AggregatorAdapter = {
     const slug = SLUGS[req.chainSlug]
     if (!slug) return err(`KyberSwap does not support chain: ${req.chainSlug}`)
 
-    const url = `https://aggregator-api.kyberswap.com/${slug}/api/v1/routes?tokenIn=${req.tokenIn.address}&tokenOut=${req.tokenOut.address}&amountIn=${req.amountIn.toString()}&saveGas=false&gasInclude=true`
+    // KyberSwap source IDs for every Balancer V3 pool flavour. We include both
+    // canonical and alias names defensively — KyberSwap accepts all of them.
+    const BAL_SOURCES = [
+      'balancer-v3-stable', 'balancer-v3-stable-surge', 'balancer-v3-weighted',
+      'balancer-v3-eclp', 'balancer-v3-3clp',
+      'balancer-v3-gyro-eclp', 'balancer-v3-gyro-3clp',
+      'balancer-v3-gyroscope-eclp', 'balancer-v3-gyroscope-3clp',
+      'balancer-v3-quant', 'balancer-v3-quantamm',
+      'balancer-v3-recl-amm', 'balancer-v3-reclamm',
+      'balancer-v3-btf',
+    ].join(',')
+    const restrictParam = req.restrictTo === 'balancer' ? `&includedSources=${BAL_SOURCES}` : ''
+    const url = `https://aggregator-api.kyberswap.com/${slug}/api/v1/routes?tokenIn=${req.tokenIn.address}&tokenOut=${req.tokenOut.address}&amountIn=${req.amountIn.toString()}&saveGas=false&gasInclude=true${restrictParam}`
     let json: unknown
     try {
       const r = await withTimeout(

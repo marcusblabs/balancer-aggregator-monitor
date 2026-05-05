@@ -20,7 +20,11 @@ export const paraswap: AggregatorAdapter = {
       return err(`Paraswap does not support chain: ${req.chainSlug}`)
     }
 
-    const url = `https://api.paraswap.io/prices?srcToken=${req.tokenIn.address}&destToken=${req.tokenOut.address}&amount=${req.amountIn.toString()}&srcDecimals=${req.tokenIn.decimals}&destDecimals=${req.tokenOut.decimals}&network=${chain.id}&side=SELL&version=6.2`
+    // maxImpact=100 disables Paraswap's default ESTIMATED_LOSS_GREATER_THAN_MAX_IMPACT
+    // refusal which fires on legitimately illiquid Balancer pools. We're
+    // monitoring, not executing.
+    const restrictParam = req.restrictTo === 'balancer' ? '&includeDEXS=BalancerV3' : ''
+    const url = `https://api.paraswap.io/prices?srcToken=${req.tokenIn.address}&destToken=${req.tokenOut.address}&amount=${req.amountIn.toString()}&srcDecimals=${req.tokenIn.decimals}&destDecimals=${req.tokenOut.decimals}&network=${chain.id}&side=SELL&version=6.2&maxImpact=100${restrictParam}`
 
     let json: unknown
     try {

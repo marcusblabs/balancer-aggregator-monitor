@@ -2,19 +2,33 @@ import { create } from 'zustand'
 import type { QuoteResult } from '../aggregators/types'
 import type { BalancerDirectQuote } from '../onchain/balancerDirect'
 
+/** Per-adapter quote state. Holds two QuoteResults:
+ *  - `restricted`: aggregator forced to route only via Balancer V3 (the
+ *    integration check). If this errors, integration is broken.
+ *  - `market`: aggregator's unrestricted optimal route (context).
+ */
+export interface AdapterState {
+  restricted?: QuoteResult
+  market?: QuoteResult
+}
+
 export interface PoolStatus {
-  /** Per-aggregator quote keyed by adapter id. */
-  byAdapter: Record<string, QuoteResult | undefined>
-  inflight: Set<string> // adapter ids currently fetching
+  byAdapter: Record<string, AdapterState | undefined>
+  /** Adapter ids whose either restricted or market call is currently in flight. */
+  inflight: Set<string>
   balancerDirect?: BalancerDirectQuote
   balancerDirectInflight?: boolean
   lastRefreshedAt?: number
 }
 
 interface QuotesState {
-  /** Keyed by pool id. */
   byPool: Record<string, PoolStatus>
-  setQuote: (poolId: string, adapterId: string, q: QuoteResult) => void
+  setQuote: (
+    poolId: string,
+    adapterId: string,
+    kind: 'restricted' | 'market',
+    q: QuoteResult,
+  ) => void
   setInflight: (poolId: string, adapterId: string, on: boolean) => void
   setBalancerDirect: (poolId: string, q: BalancerDirectQuote) => void
   setBalancerDirectInflight: (poolId: string, on: boolean) => void
@@ -27,18 +41,19 @@ const empty = (): PoolStatus => ({ byAdapter: {}, inflight: new Set() })
 export const useQuotesStore = create<QuotesState>((set) => ({
   byPool: {},
 
-  setQuote: (poolId, adapterId, q) =>
+  setQuote: (poolId, adapterId, kind, q) =>
     set((s) => {
       const cur = s.byPool[poolId] ?? empty()
-      const inflight = new Set(cur.inflight)
-      inflight.delete(adapterId)
+      const prev = cur.byAdapter[adapterId] ?? {}
       return {
         byPool: {
           ...s.byPool,
           [poolId]: {
             ...cur,
-            byAdapter: { ...cur.byAdapter, [adapterId]: q },
-            inflight,
+            byAdapter: {
+              ...cur.byAdapter,
+              [adapterId]: { ...prev, [kind]: q },
+            },
           },
         },
       }

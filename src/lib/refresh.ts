@@ -2,12 +2,14 @@ import type { PoolConfig } from '../store/pools'
 import { useQuotesStore } from '../store/quotes'
 import { useSettingsStore } from '../store/settings'
 import { ADAPTERS, ADAPTERS_BY_ID } from '../aggregators'
-import type { QuoteRequest } from '../aggregators/types'
+import type { QuoteRequest, QuoteResult } from '../aggregators/types'
 import { quoteBalancerDirect } from '../onchain/balancerDirect'
 import { configureLimit, limit } from './limit'
 
 // Per-adapter max in-flight requests + min-interval between starts.
 // Tuned to stay under each API's per-IP rate limit when 15+ pools refresh together.
+// We make TWO calls per (pool, adapter) — restricted + market — so the
+// effective request rate per adapter is 2x pool concurrency.
 const ADAPTER_CONCURRENCY: Record<string, number> = {
   openocean: 1,
   paraswap: 3,
@@ -20,12 +22,12 @@ const ADAPTER_CONCURRENCY: Record<string, number> = {
 const DEFAULT_ADAPTER_CONCURRENCY = 2
 const BALANCER_DIRECT_CONCURRENCY = 3
 
-// Configure spacing once. OpenOcean's free tier is documented as 1 req/sec.
+// Configure spacing once. OpenOcean's free tier is documented as 1 req/sec —
+// we make 2 calls per pool, so the effective spacing is 2.2s/pool.
 configureLimit('adapter:openocean', { minIntervalMs: 1100 })
-// SOR + balancer-direct hit the same origin; share a single bucket via a wrapper.
-configureLimit('balancer-fi', { minIntervalMs: 300 })
+configureLimit('balancer-fi', { minIntervalMs: 200 })
 
-function buildReq(pool: PoolConfig, signal?: AbortSignal): QuoteRequest {
+function buildReq(pool: PoolConfig, restrictTo: 'balancer' | undefined, signal?: AbortSignal): QuoteRequest {
   let amountIn: bigint
   try {
     amountIn = BigInt(pool.amountIn)
@@ -38,43 +40,70 @@ function buildReq(pool: PoolConfig, signal?: AbortSignal): QuoteRequest {
     tokenIn: { ...pool.tokenIn },
     tokenOut: { ...pool.tokenOut },
     amountIn,
+    restrictTo,
     signal,
   }
 }
 
-export async function refreshOne(
-  pool: PoolConfig,
+async function fetchOnce(
   adapterId: string,
-  signal?: AbortSignal,
-): Promise<void> {
+  req: QuoteRequest,
+): Promise<QuoteResult> {
   const adapter = ADAPTERS_BY_ID[adapterId]
-  if (!adapter) return
   const settings = useSettingsStore.getState()
-  const store = useQuotesStore.getState()
-  store.setInflight(pool.id, adapterId, true)
   const max = ADAPTER_CONCURRENCY[adapterId] ?? DEFAULT_ADAPTER_CONCURRENCY
+  const innerCall = () => adapter.fetchQuote(req, { apiKeys: settings.apiKeys })
+  // Adapters that hit api-v3.balancer.fi share a global limiter alongside the
+  // direct on-chain SOR call.
   const wrapper = adapterId === 'balancer-sor'
-    ? () => limit('balancer-fi', 3, () =>
-        adapter.fetchQuote(buildReq(pool, signal), { apiKeys: settings.apiKeys }))
-    : () => adapter.fetchQuote(buildReq(pool, signal), { apiKeys: settings.apiKeys })
+    ? () => limit('balancer-fi', 3, innerCall)
+    : innerCall
   try {
     let result = await limit(`adapter:${adapterId}`, max, wrapper)
-    // Retry once for transient network failures (Failed to fetch / timeout).
     if (result.status === 'error' && /failed to fetch|timeout|HTTP 5\d\d/i.test(result.message)) {
       await new Promise((r) => setTimeout(r, 600))
       result = await limit(`adapter:${adapterId}`, max, wrapper)
     }
-    store.setQuote(pool.id, adapterId, result)
+    return result
   } catch (e) {
-    store.setQuote(pool.id, adapterId, {
+    return {
       amountOut: null,
       usesPool: null,
       routeHops: [],
       status: 'error',
       message: (e as Error).message,
       fetchedAt: Date.now(),
-    })
+    }
   }
+}
+
+/** Run BOTH the Balancer-restricted call (integration check) and the
+ *  unrestricted market call for one adapter. Stores both results. */
+export async function refreshOne(
+  pool: PoolConfig,
+  adapterId: string,
+  signal?: AbortSignal,
+): Promise<void> {
+  if (!ADAPTERS_BY_ID[adapterId]) return
+  const store = useQuotesStore.getState()
+  store.setInflight(pool.id, adapterId, true)
+
+  // Balancer SOR is inherently Balancer-only — no separate market call.
+  if (adapterId === 'balancer-sor') {
+    const restricted = await fetchOnce(adapterId, buildReq(pool, undefined, signal))
+    store.setQuote(pool.id, adapterId, 'restricted', restricted)
+    store.setQuote(pool.id, adapterId, 'market', restricted)
+    store.setInflight(pool.id, adapterId, false)
+    return
+  }
+
+  const [restricted, market] = await Promise.all([
+    fetchOnce(adapterId, buildReq(pool, 'balancer', signal)),
+    fetchOnce(adapterId, buildReq(pool, undefined, signal)),
+  ])
+  store.setQuote(pool.id, adapterId, 'restricted', restricted)
+  store.setQuote(pool.id, adapterId, 'market', market)
+  store.setInflight(pool.id, adapterId, false)
 }
 
 export async function refreshBalancerDirect(pool: PoolConfig, signal?: AbortSignal) {

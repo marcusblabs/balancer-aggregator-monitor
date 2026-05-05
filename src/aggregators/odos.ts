@@ -23,6 +23,15 @@ export const odos: AggregatorAdapter = {
       return err(`Odos does not support chain: ${req.chainSlug}`)
     }
 
+    const ODOS_BAL_SOURCES = [
+      'Balancer V3 Stable', 'Balancer V3 Weighted', 'Balancer V3 Gyro ECLP',
+      'Balancer V3 Gyro 3-CLP', 'Balancer V3 Stable Surge',
+      'Balancer V3 reCLAMM', 'Balancer V3 ReClamm',
+      'Balancer V3 QuantAMM', 'Balancer V3 Quant', 'Balancer V3 BTF',
+    ]
+    const sourceFilter = req.restrictTo === 'balancer'
+      ? { sourceWhitelist: ODOS_BAL_SOURCES, sourceBlacklist: [] }
+      : { sourceWhitelist: [], sourceBlacklist: [] }
     let json: unknown
     try {
       const r = await withTimeout(
@@ -36,7 +45,7 @@ export const odos: AggregatorAdapter = {
             ],
             outputTokens: [{ tokenAddress: req.tokenOut.address, proportion: 1 }],
             slippageLimitPercent: 0.3,
-            sourceBlacklist: [],
+            ...sourceFilter,
             pathViz: true,
           }),
           signal: req.signal,

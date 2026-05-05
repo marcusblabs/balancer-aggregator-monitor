@@ -171,8 +171,10 @@ export function CompareView() {
               <tbody>
                 {rows.map((r, i) => {
                   const adapterId = SOLVER_TO_ADAPTER[r.solver]
-                  const ours = adapterId ? ourQuotes[adapterId] : undefined
-                  const oursAmount = ours?.amountOut ?? null
+                  const ourState = adapterId ? ourQuotes[adapterId] : undefined
+                  // Compare against the Balancer-restricted call — same semantics
+                  // as the colleague's "Balancer Price" column.
+                  const oursAmount = ourState?.restricted?.amountOut ?? null
                   const decimals = ourPool?.tokenOut.decimals ?? 18
                   const sym = ourPool?.tokenOut.symbol
                   const delta = deltaPct(oursAmount, r.balancerPrice)
@@ -193,7 +195,7 @@ export function CompareView() {
                         {formatAmount(r.marketPrice, decimals, sym, { sigFigs: 6 })}
                       </td>
                       <td className="px-3 py-2 text-right font-mono text-white tabular-nums">
-                        {ours ? formatAmount(oursAmount, decimals, sym, { sigFigs: 6 }) : '—'}
+                        {ourState ? formatAmount(oursAmount, decimals, sym, { sigFigs: 6 }) : '—'}
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums">
                         {delta != null ? (

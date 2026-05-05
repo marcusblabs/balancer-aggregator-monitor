@@ -23,31 +23,27 @@ export function PoolCard({
 
   const baseAmountOut = status?.balancerDirect?.amountOut ?? null
 
-  // Winner: highest amountOut among integrated quotes that aren't degenerate.
-  // We require the quote to be at least 50% of the Balancer-direct ground truth
-  // (or, lacking that, the largest non-zero amountOut on the card) to be eligible.
+  // Winner: highest restricted (Balancer-only) amountOut among integrated solvers.
+  // Within drift tolerance the colleague's go-monitoring "Balancer Price" winner
+  // matches this — those are the same numbers.
   const winnerId = useMemo(() => {
-    const integrated = adapters
-      .map((a) => ({ id: a.id, q: status?.byAdapter[a.id] }))
-      .filter((x) => x.q?.amountOut != null && x.q.status === 'integrated') as Array<{
+    const candidates = adapters
+      .map((a) => ({ id: a.id, q: status?.byAdapter[a.id]?.restricted }))
+      .filter((x) => x.q?.amountOut != null && x.q.amountOut > 0n) as Array<{
         id: string
         q: { amountOut: bigint }
       }>
-    if (!integrated.length) return undefined
-    const reference = baseAmountOut ??
-      integrated.reduce<bigint>((m, x) => (x.q.amountOut > m ? x.q.amountOut : m), 0n)
-    const minEligible = reference / 2n // 50% of reference
+    if (!candidates.length) return undefined
     let bestId: string | undefined
     let bestVal: bigint | null = null
-    for (const { id, q } of integrated) {
-      if (q.amountOut < minEligible) continue
+    for (const { id, q } of candidates) {
       if (bestVal == null || q.amountOut > bestVal) {
         bestVal = q.amountOut
         bestId = id
       }
     }
     return bestId
-  }, [adapters, status, baseAmountOut])
+  }, [adapters, status])
 
   const amountIn = (() => {
     try { return BigInt(pool.amountIn) } catch { return 0n }
@@ -125,11 +121,11 @@ export function PoolCard({
       </header>
 
       <div className="px-3 pt-2 pb-1 grid grid-cols-12 gap-3 text-[11px] uppercase tracking-wider text-bal-muted">
-        <div className="col-span-3">Solver</div>
-        <div className="col-span-2">Status</div>
-        <div className="col-span-3 text-right">amountOut</div>
-        <div className="col-span-2 text-right">vs pool</div>
-        <div className="col-span-1 text-right">age</div>
+        <div className="col-span-2">Solver</div>
+        <div className="col-span-2">Integration</div>
+        <div className="col-span-3 text-right">balancer-only out</div>
+        <div className="col-span-3 text-right">market-best out</div>
+        <div className="col-span-1 text-right">Δ pool</div>
         <div className="col-span-1" />
       </div>
 
@@ -139,7 +135,7 @@ export function PoolCard({
             key={a.id}
             pool={pool}
             adapter={a}
-            quote={status?.byAdapter[a.id]}
+            state={status?.byAdapter[a.id]}
             inflight={status?.inflight.has(a.id)}
             baseAmountOut={baseAmountOut}
             isWinner={winnerId === a.id}
@@ -147,7 +143,7 @@ export function PoolCard({
           />
         ))}
         <div className="flex items-center gap-3 text-xs text-bal-muted pt-1">
-          <span>Pool ground-truth (sorGetSwapPaths · pool-only):</span>
+          <span>Pool ground-truth (Balancer SOR):</span>
           {status?.balancerDirectInflight ? (
             <span>fetching…</span>
           ) : status?.balancerDirect ? (

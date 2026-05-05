@@ -34,7 +34,13 @@ export const oneinch: AggregatorAdapter = {
       return err(`1inch does not support chain: ${req.chainSlug}`)
     }
 
-    const url = `https://api.1inch.dev/swap/v6.0/${chain.id}/quote?src=${req.tokenIn.address}&dst=${req.tokenOut.address}&amount=${req.amountIn.toString()}&includeProtocols=true&includeGas=true`
+    const ONEINCH_BAL_PROTOCOLS = [
+      'BALANCER_V3', 'BALANCER_V3_STABLE', 'BALANCER_V3_WEIGHTED',
+      'BALANCER_V3_STABLE_SURGE', 'BALANCER_V3_GYRO', 'BALANCER_V3_GYRO_ECLP',
+      'BALANCER_V3_GYRO_3CLP', 'BALANCER_V3_RECLAMM', 'BALANCER_V3_QUANTAMM',
+    ].join(',')
+    const restrictParam = req.restrictTo === 'balancer' ? `&protocols=${ONEINCH_BAL_PROTOCOLS}` : ''
+    const url = `https://api.1inch.dev/swap/v6.0/${chain.id}/quote?src=${req.tokenIn.address}&dst=${req.tokenOut.address}&amount=${req.amountIn.toString()}&includeProtocols=true&includeGas=true${restrictParam}`
 
     let json: unknown
     try {

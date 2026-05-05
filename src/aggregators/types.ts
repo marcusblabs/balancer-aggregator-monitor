@@ -40,6 +40,10 @@ export interface QuoteRequest {
   tokenIn: { address: string; decimals: number; symbol: string }
   tokenOut: { address: string; decimals: number; symbol: string }
   amountIn: bigint
+  /** When 'balancer', force the aggregator to route only through Balancer V3
+   * sources. The integration check: if this errors, the aggregator's Balancer
+   * V3 integration is broken or missing. Unset means open routing. */
+  restrictTo?: 'balancer'
   // Some aggregators want a slippage cap or recipient. We pass safe defaults internally.
   signal?: AbortSignal
 }

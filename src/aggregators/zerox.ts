@@ -34,7 +34,8 @@ export const zerox: AggregatorAdapter = {
     }
 
     // Use the `price` endpoint (no taker required) for read-only quoting.
-    const url = `https://api.0x.org/swap/permit2/price?chainId=${chain.id}&sellToken=${req.tokenIn.address}&buyToken=${req.tokenOut.address}&sellAmount=${req.amountIn.toString()}`
+    const restrictParam = req.restrictTo === 'balancer' ? '&includedSources=Balancer_V3' : ''
+    const url = `https://api.0x.org/swap/permit2/price?chainId=${chain.id}&sellToken=${req.tokenIn.address}&buyToken=${req.tokenOut.address}&sellAmount=${req.amountIn.toString()}${restrictParam}`
     let json: unknown
     try {
       const r = await withTimeout(
